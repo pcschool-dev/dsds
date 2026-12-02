@@ -102,11 +102,19 @@
     '.dsa-splash .dsa-badge { width: 76px; height: 76px; font-size: 2rem; margin-bottom: 18px; animation-delay: 0s; }',
     '.dsa-splash .dsa-title { font-size: 1.6rem; max-width: 100%; animation-delay: .08s; }',
     '.dsa-splash .dsa-sub { font-size: .9rem; max-width: 420px; animation-delay: .14s; }',
-    '.dsa-splash .dsa-vision { max-width: 440px; margin: 20px 0 0; font-size: clamp(1rem, 4.2vw, 1.15rem); animation-delay: .22s; }',
+    '.dsa-splash .dsa-vision { max-width: 540px; margin: 24px 0 0; padding: 18px 30px 20px; border-radius: 18px; line-height: 1.75; font-size: clamp(1rem, 4.2vw, 1.15rem); animation-delay: .22s; }',
+    // ----- ข้อความขอบคุณ (thx2 แบบเป็นทางการ) -----
+    '.dsa-splash .dsa-thx { margin-top: 34px; max-width: 100%; animation-delay: .34s; display: flex; align-items: center; justify-content: center; gap: 16px; }',
+    '.dsa-thx-tx { margin: 0; font-size: clamp(1.45rem, 6.2vw, 2rem); font-weight: 700; line-height: 1.4; white-space: nowrap; letter-spacing: .02em; color: #1e3a8a; }',
+    '.dsa-thx-ln { flex: none; width: clamp(28px, 9vw, 72px); height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(30,58,138,0), #1e3a8a); }',
+    '.dsa-thx-ln:last-child { transform: scaleX(-1); }',
     '.dsa-skip { position: absolute; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); left: 0; right: 0; font-size: .75rem; color: #94a3b8; animation-delay: .35s !important; }',
+    '@media (max-width: 480px) { .dsa-splash .dsa-vision { padding: 16px 20px 18px; } }',
     '@keyframes dsaUp { to { opacity: 1; transform: none; } }',
     '@media (prefers-reduced-motion: reduce) { .dsa-splash > * { animation: none; opacity: 1; transform: none; } .dsa-splash { transition-duration: .2s; } }',
     dk('.dsa-splash', 'background: radial-gradient(120% 80% at 50% 0%, #1c2740 0%, #10151e 60%, #0b0f16 100%); color: #e8effc;'),
+    dk('.dsa-thx-tx', 'color: #dbe7ff;'),
+    dk('.dsa-thx-ln', 'background: linear-gradient(90deg, rgba(143,175,249,0), #8faff9);'),
     '@media print { .dsa-splash, .dsa-root { display: none !important; } }'
   ].join('\n');
 
@@ -241,11 +249,12 @@
     pend(true);
     ensureStyle();
     var el = splashEl = document.createElement('div');
-    el.className = 'dsa-splash'; el.setAttribute('role', 'status'); el.setAttribute('aria-label', 'งานพัฒนาและบริการระบบดิจิทัลโรงเรียน');
+    el.className = 'dsa-splash'; el.setAttribute('role', 'status'); el.setAttribute('aria-label', 'งานพัฒนาและบริการระบบดิจิทัลโรงเรียน ขอขอบคุณที่ใช้ระบบ');
     el.innerHTML = '<div class="dsa-badge"><i class="bi bi-cpu" aria-hidden="true"></i></div>' +
       '<div class="dsa-title">งานพัฒนาและบริการระบบดิจิทัลโรงเรียน</div>' +
       '<div class="dsa-sub">Digital System Development and Services in School (DSDS)</div>' +
       '<div class="dsa-vision"><small>เราตั้งใจทำให้…</small>' + VISION.map(function (w) { return '<span>' + w + '</span>'; }).join(' ') + '</div>' +
+      '<div class="dsa-thx"><div class="dsa-thx-ln"></div><p class="dsa-thx-tx">ขอขอบคุณที่ใช้ระบบ</p><div class="dsa-thx-ln"></div></div>' +
       '<div class="dsa-skip">แตะเพื่อข้าม</div>';
     var done = false;
     function out() {
@@ -258,8 +267,8 @@
     document.addEventListener('keydown', function k(e) { document.removeEventListener('keydown', k, true); out(); }, true);
     (document.body || document.documentElement).appendChild(el);
     fitTitle(el.querySelector('.dsa-title'));
-    // นับเวลาหลังหน้าโหลดเสร็จ (หน้า login มาครบอยู่ข้างใต้) ค้างพออ่านสโลแกนจบ แล้วเฟด .35 วิ (รวม ~1.9 วิ, 2026-11-15 ย่อจาก ~3.4 วิ)
-    var hold = Math.max(600, Number(o.ms) || 1500);
+    // นับเวลาหลังหน้าโหลดเสร็จ (หน้า login มาครบอยู่ข้างใต้) ค้าง 1.2 วิ แล้วเฟด .35 วิ (รวม ~1.6 วิ, 2026-12-02 ย่อจาก ~1.9 วิ)
+    var hold = Math.max(600, Number(o.ms) || 1200);
     if (document.readyState === 'complete') setTimeout(out, hold);
     else window.addEventListener('load', function () { setTimeout(out, hold); });
     return true;
@@ -274,6 +283,6 @@
   window.DSDSAbout = {
     open: open, close: close, splash: splash,
     set: function (o) { if (o && typeof o === 'object') for (var k in o) cfg[k] = o[k]; },
-    version: '1.1.0'
+    version: '1.2.0'
   };
 })();
