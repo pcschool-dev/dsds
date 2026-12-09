@@ -243,6 +243,8 @@
   function bodyHtml() {
     var toneOf = {}; DATA.groups.forEach(function (g) { toneOf[g.id] = g.tone; });
     var cur = null; DATA.systems.forEach(function (s) { if (s.id === CURRENT) cur = s; });
+    // สำรอง: รหัสในชีตไม่ตรงกับ data-current (เช่น EMS ส่ง "dss" แต่ชีตใช้ "ems") -> จับคู่จากโดเมนของลิงก์ที่ตรงกับหน้านี้
+    if (!cur && CURRENT) { var hs = location.hostname; DATA.systems.forEach(function (s) { if (!cur && !s.soon) { try { if (hs && new URL(s.url).hostname === hs) cur = s; } catch (e) {} } }); }
     var h = '';
     if (cur) h += '<div class="dsm-sec">กำลังใช้งาน</div><div class="dsm-group">' + itemHtml(cur, toneOf[cur.group] || 'indigo', true) + '</div>';
     DATA.groups.forEach(function (g) {
@@ -566,7 +568,7 @@
     survey: openSurvey,
     setAudience: function (v) { AUDIENCE = audOf(v); rerender(); },
     about: openAbout, privacy: openPrivacy, splash: function () { splash(true); },
-    get systems() { return DATA.systems.slice(); }, version: '1.7.0'
+    get systems() { return DATA.systems.slice(); }, version: '1.7.1'
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
