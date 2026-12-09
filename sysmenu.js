@@ -561,8 +561,9 @@
   }
   // 1.8.1: ตามสกินของหน้า (EMS เปลี่ยนสีแถบบน .top ตอนรัน) — ทำทุกครั้งที่เปิดแผง ; เฉพาะ data-current=dss|ems หรือ data-skin="auto"
   function skinSync() {
-    if (!root || !(/^(dss|ems)$/i.test(CURRENT) || opt('skin', '') === 'auto')) return;
+    if (!root || opt('skin', '') === 'off') return;
     var rgb = null;
+    function lumC(a) { var f = a.map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; }
     // อ่านสีจาก css: rgb()/rgba() หรือ color(srgb r g b / a) (ที่ color-mix คืนมา) ; โปร่งใส/ขาวจัด = ข้าม
     function pc(str) {
       var hx = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(str || '');
@@ -572,11 +573,20 @@
       if (!m) return null;
       a = m[4] == null ? 1 : (/%$/.test(m[4]) ? parseFloat(m[4]) / 100 : +m[4]);
       var c = [m[1] * k, m[2] * k, m[3] * k];
-      return a < .5 || (c[0] > 235 && c[1] > 235 && c[2] > 235) ? null : c;
+      return a < .5 || lumC(c) > .5 ? null : c;
     }
-    var tb = document.getElementById('topbar'), tp = document.querySelector('.top'), cs;
+    var tb = document.getElementById('topbar') || document.querySelector('nav.topbar, .topbar'), i, tp = document.querySelector('.top'), cs;
     if (tb) { cs = getComputedStyle(tb); rgb = pc(cs.backgroundColor) || pc(cs.backgroundImage); }
     if (!rgb) rgb = pc(getComputedStyle(document.documentElement).getPropertyValue('--brand').trim());
+    // 1.8.4: ไม่มี #topbar/--brand -> ดูชิ้นที่อยู่บนสุดของหน้า (แถบหัวของระบบนั้น) ไล่ขึ้นหาพื้นทึบ
+    if (!rgb) {
+      var pe = document.elementFromPoint(Math.round(innerWidth * .3), 8);
+      for (i = 0; pe && pe !== document.documentElement && i < 8 && !rgb; i++, pe = pe.parentElement) {
+        if (pe.closest && pe.closest('.dsm-root')) break;
+        cs = getComputedStyle(pe); rgb = pc(cs.backgroundColor) || pc(cs.backgroundImage);
+        if (rgb && Math.max.apply(null, rgb) - Math.min.apply(null, rgb) < 25) rgb = null;   // เทา/ดำ/ขาวล้วน = พื้นหน้าเว็บ ไม่ใช่สีระบบ
+      }
+    }
     if (!rgb && tp) { cs = getComputedStyle(tp); rgb = pc(cs.backgroundColor) || pc(cs.backgroundImage); }
     if (!rgb) return;
     var h = document.documentElement, dark = h.getAttribute('data-theme') === 'dark' || h.getAttribute('data-bs-theme') === 'dark';
@@ -658,7 +668,7 @@
     survey: openSurvey,
     setAudience: function (v) { AUDIENCE = audOf(v); rerender(); },
     about: openAbout, privacy: openPrivacy, splash: function () { splash(true); },
-    get systems() { return DATA.systems.slice(); }, version: '1.8.3'
+    get systems() { return DATA.systems.slice(); }, version: '1.8.4'
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
