@@ -77,7 +77,9 @@
   (function () {
     if (opt('grad', '') || opt('accent', '')) return;
     var m = document.querySelector('meta[name="theme-color"]'), c = m && String(m.getAttribute('content') || '').trim();
-    if (c && /^#[0-9a-f]{6}$/i.test(c)) { ACCENT = c; GRAD = 'linear-gradient(135deg, ' + c + ' 0%, color-mix(in srgb, ' + c + ' 62%, #000) 100%)'; }
+    // 1.8.3: theme-color สว่าง (เช่น DOC #eef2f7) ใช้ทำหัวแผงตัวหนังสือขาวไม่ได้ -> ข้าม ใช้ค่าเดิม
+    function lumOf(h) { return [1, 3, 5].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }).reduce(function (a, v, i) { return a + v * [.2126, .7152, .0722][i]; }, 0); }
+    if (c && /^#[0-9a-f]{6}$/i.test(c) && lumOf(c) < .3) { ACCENT = c; GRAD = 'linear-gradient(135deg, ' + c + ' 0%, color-mix(in srgb, ' + c + ' 62%, #000) 100%)'; }
   })();
   var FAB = opt('fab', 'top-right');
   var ADMIN = opt('admin', '') === '1';
@@ -656,7 +658,7 @@
     survey: openSurvey,
     setAudience: function (v) { AUDIENCE = audOf(v); rerender(); },
     about: openAbout, privacy: openPrivacy, splash: function () { splash(true); },
-    get systems() { return DATA.systems.slice(); }, version: '1.8.2'
+    get systems() { return DATA.systems.slice(); }, version: '1.8.3'
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
