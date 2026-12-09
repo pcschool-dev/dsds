@@ -73,6 +73,12 @@
   var CURRENT = opt('current', '');
   var GRAD = opt('grad', 'linear-gradient(135deg, #4f46e5 0%, #2563eb 55%, #38bdf8 120%)');
   var ACCENT = opt('accent', '#4338ca');
+  // 1.8.0: ไม่ได้ตั้ง data-grad/data-accent -> ใช้สีของระบบที่เปิดอยู่ (meta theme-color) ; อ่านไม่ได้ = ค่าเดิม
+  (function () {
+    if (opt('grad', '') || opt('accent', '')) return;
+    var m = document.querySelector('meta[name="theme-color"]'), c = m && String(m.getAttribute('content') || '').trim();
+    if (c && /^#[0-9a-f]{6}$/i.test(c)) { ACCENT = c; GRAD = 'linear-gradient(135deg, ' + c + ' 0%, color-mix(in srgb, ' + c + ' 62%, #000) 100%)'; }
+  })();
   var FAB = opt('fab', 'top-right');
   var ADMIN = opt('admin', '') === '1';
   function audOf(v) { v = String(v || '').trim().toLowerCase(); return /^(student|นักเรียน)$/.test(v) ? 'student' : /^(teacher|ครู)$/.test(v) ? 'teacher' : ''; }
@@ -204,6 +210,44 @@
     'html[data-theme="warm"] .dsm-item.is-current { background: linear-gradient(90deg, #efe7d8, #f9f3e8); }',
     'html[data-theme="warm"] .dsm-here { background: #f9f3e8; }',
     'html[data-theme="warm"] .dsm-foot { background: #f9f3e8; border-top-color: #e5dccb; color: #8f8372; }',
+    // ===== 1.8.0 หน้าตาใหม่ =====
+    '.dsm-panel { width: min(380px, 92vw); }',
+    '.dsm-title { font-size: 1.1rem; }',
+    '.dsm-body { padding: 0 14px 18px; }',
+    '.dsm-search { position: sticky; top: 0; z-index: 2; margin: 0 -14px; padding: 12px 14px 8px; background: #f4f6fb; }',
+    '.dsm-search > i { position: absolute; left: 28px; top: 50%; margin-top: 2px; transform: translateY(-50%); color: #94a3b8; pointer-events: none; }',
+    '.dsm-q { width: 100%; height: 42px; border: 1px solid #dbe2ee; border-radius: 12px; background: #fff; color: inherit; font: inherit; font-size: .92rem; padding: 0 12px 0 38px; outline: none; -webkit-appearance: none; }',
+    '.dsm-q:focus { border-color: var(--dsm-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--dsm-accent) 22%, transparent); }',
+    '.dsm-none { text-align: center; color: #94a3b8; font-size: .88rem; padding: 28px 0; }',
+    '.dsm-sec { margin: 18px 4px 8px; font-size: .72rem; font-weight: 700; letter-spacing: .04em; color: #7b8799; }',
+    '.dsm-group { border-radius: 18px; border-color: #e3e9f2; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 4px 14px rgba(15,23,42,.04); }',
+    '.dsm-item, .dsm-req { padding: 12px 14px; min-height: 64px; }',
+    '.dsm-tx b { font-size: .95rem; line-height: 1.35; }',
+    '.dsm-tx small { font-size: .78rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }',
+    '.dsm-code { font-size: .64rem; padding: 0 5px; margin-right: 6px; }',
+    '.dsm-item.is-current { background: color-mix(in srgb, var(--dsm-accent) 9%, #fff); box-shadow: inset 4px 0 0 var(--dsm-accent); min-height: 74px; }',
+    '.dsm-item.is-current .dsm-tx b { font-size: 1rem; }',
+    '.dsm-item.is-current .dsm-tx small { color: var(--dsm-accent); font-weight: 600; }',
+    '.dsm-item.is-current .dsm-ic { width: 46px; height: 46px; border-radius: 14px; font-size: 1.3rem; }',
+    '.dsm-here { background: var(--dsm-accent); color: #fff; border-color: transparent; padding: 2px 11px; }',
+    '.dsm-acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 6px; }',
+    '.dsm-act { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 4px 8px; border: 1px solid #e2e8f0; border-radius: 14px; background: #f8fafc; color: #0f172a; font: inherit; cursor: pointer; transition: background .15s, border-color .15s; }',
+    '.dsm-act:hover, .dsm-act:focus-visible { background: #eff6ff; border-color: #bfdbfe; outline: none; }',
+    '.dsm-act > i { font-size: 1.25rem; line-height: 1; }',
+    '.dsm-act .bi-line { color: #06c755; } .dsm-act .bi-shield-check { color: var(--dsm-accent); } .dsm-act .bi-star-fill { color: #e3a008; }',
+    '.dsm-act > span { font-size: .68rem; line-height: 1.3; text-align: center; color: #475569; font-weight: 600; }',
+    '@media (max-width: 560px) {',
+    '  .dsm-panel { top: auto; left: 0; right: 0; width: 100%; height: min(90vh, 90dvh); border-radius: 22px 22px 0 0; box-shadow: 0 -12px 40px rgba(15,23,42,.3); transform: translateY(105%); }',
+    '  html.dsm-open .dsm-panel { transform: none; }',
+    '  .dsm-head { padding-top: calc(24px + env(safe-area-inset-top, 0px)); }',
+    '  .dsm-head::before { content: ""; position: absolute; top: 9px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 4px; background: rgba(255,255,255,.55); }',
+    '}',
+    'html[data-theme="dark"] .dsm-search, html[data-bs-theme="dark"] .dsm-search { background: #10151e; }',
+    'html[data-theme="dark"] .dsm-q, html[data-bs-theme="dark"] .dsm-q { background: #1b212b; border-color: #2a3240; }',
+    'html[data-theme="dark"] .dsm-act, html[data-bs-theme="dark"] .dsm-act { background: #10151e; border-color: #2a3240; color: #e6ebf3; }',
+    'html[data-theme="dark"] .dsm-act > span, html[data-bs-theme="dark"] .dsm-act > span { color: #b6c0cf; }',
+    'html[data-theme="dark"] .dsm-item.is-current, html[data-bs-theme="dark"] .dsm-item.is-current { background: color-mix(in srgb, var(--dsm-accent) 18%, #1b212b); }',
+    'html[data-theme="warm"] .dsm-search { background: #ede6d8; }',
     '@media print { .dsm-root, .dsm-fab, [data-sysmenu] { display: none !important; } }'
   ].join('\n');
 
@@ -245,7 +289,7 @@
     var cur = null; DATA.systems.forEach(function (s) { if (s.id === CURRENT) cur = s; });
     // สำรอง: รหัสในชีตไม่ตรงกับ data-current (เช่น EMS ส่ง "dss" แต่ชีตใช้ "ems") -> จับคู่จากโดเมนของลิงก์ที่ตรงกับหน้านี้
     if (!cur && CURRENT) { var hs = location.hostname; DATA.systems.forEach(function (s) { if (!cur && !s.soon) { try { if (hs && new URL(s.url).hostname === hs) cur = s; } catch (e) {} } }); }
-    var h = '';
+    var h = '<div class="dsm-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" class="dsm-q" placeholder="ค้นหาระบบ เช่น ลา เช็กชื่อ หนังสือ" aria-label="ค้นหาระบบ" autocomplete="off"></div>';
     if (cur) h += '<div class="dsm-sec">กำลังใช้งาน</div><div class="dsm-group">' + itemHtml(cur, toneOf[cur.group] || 'indigo', true) + '</div>';
     DATA.groups.forEach(function (g) {
       var list = DATA.systems.filter(function (s) { return s.group === g.id && s !== cur && shown(s); });
@@ -253,6 +297,7 @@
       h += '<div class="dsm-sec">' + esc(g.name) + '</div><div class="dsm-group">' +
         list.map(function (s) { return itemHtml(s, g.tone, false); }).join('') + '</div>';
     });
+    h += '<div class="dsm-none" hidden>ไม่พบระบบที่ค้นหา</div>';
     var R = DATA.request;
     if (R && okUrl(R.url)) {
       h += '<a class="dsm-req" href="' + esc(R.url) + '" target="_blank" rel="noopener">' +
@@ -265,9 +310,9 @@
   function subText() { return DATA.systems.filter(function (s) { return !s.soon && shown(s); }).length + ' ระบบ · ทีม DSDS'; }
   // ปุ่มกล่อง "เกี่ยวกับ/ติดต่องาน DSDS" (about.js โหลดตอนกดครั้งแรก) — ทุกระบบได้กล่องเดียวกันโดยไม่ต้องแก้ระบบ
   function footHtml() {
-    return '<button type="button" class="dsm-about" data-dsds-about-load><i class="bi bi-line" aria-hidden="true"></i>ติดต่อทีมงาน DSDS · ขอความช่วยเหลือ</button>' +
-      '<button type="button" class="dsm-about" data-dsds-privacy-load><i class="bi bi-shield-check" aria-hidden="true"></i>ความเป็นส่วนตัวและข้อมูล</button>' +
-      (opt('survey', '') === 'off' ? '' : '<button type="button" class="dsm-about" data-dsds-survey-load><i class="bi bi-star-fill" aria-hidden="true"></i>ให้ดาวระบบนี้ · ความพึงพอใจ</button>') + (ADMIN ? '<a class="dsm-admin" href="' + SHEET_EDIT + '" target="_blank" rel="noopener"><i class="bi bi-pencil-square"></i>จัดการรายการระบบ (Google Sheet)</a>'
+    return '<div class="dsm-acts"><button type="button" class="dsm-act" data-dsds-about-load><i class="bi bi-line" aria-hidden="true"></i><span>ติดต่อทีมงาน<br>ขอความช่วยเหลือ</span></button>' +
+      '<button type="button" class="dsm-act" data-dsds-privacy-load><i class="bi bi-shield-check" aria-hidden="true"></i><span>ความเป็นส่วนตัว<br>และข้อมูล</span></button>' +
+      (opt('survey', '') === 'off' ? '' : '<button type="button" class="dsm-act" data-dsds-survey-load><i class="bi bi-star-fill" aria-hidden="true"></i><span>ให้ดาวระบบนี้<br>ความพึงพอใจ</span></button>') + '</div>' + (ADMIN ? '<a class="dsm-admin" href="' + SHEET_EDIT + '" target="_blank" rel="noopener"><i class="bi bi-pencil-square"></i>จัดการรายการระบบ (Google Sheet)</a>'
                  : 'ลิงก์ทุกระบบเปิดในแท็บใหม่');
   }
   var ABOUT_SRC = (me && me.src ? me.src.replace(/sysmenu\.js(\?.*)?$/, 'about.js') : '') || 'https://pcschool-dev.github.io/dsds/about.js';
@@ -540,6 +585,17 @@
     if (t.closest('[data-dsds-survey-load]')) { e.preventDefault(); close(); openSurvey(); return; }
     if (t.closest('[data-dsm-close]')) { e.preventDefault(); close(); }
   });
+  document.addEventListener('input', function (e) {
+    var q = e.target && e.target.classList && e.target.classList.contains('dsm-q') ? e.target : null;
+    if (!q || !root) return;
+    var k = q.value.trim().toLowerCase(), any = false, body = root.querySelector('.dsm-body');
+    body.querySelectorAll('.dsm-group').forEach(function (g) {
+      var n = 0;
+      g.querySelectorAll('.dsm-item').forEach(function (it) { var ok = !k || it.textContent.toLowerCase().indexOf(k) > -1; it.hidden = !ok; if (ok) n++; });
+      g.hidden = !n; if (g.previousElementSibling) g.previousElementSibling.hidden = !n; if (n) any = true;
+    });
+    var none = body.querySelector('.dsm-none'); if (none) none.hidden = any || !k;
+  });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 
   function init() {
@@ -568,7 +624,7 @@
     survey: openSurvey,
     setAudience: function (v) { AUDIENCE = audOf(v); rerender(); },
     about: openAbout, privacy: openPrivacy, splash: function () { splash(true); },
-    get systems() { return DATA.systems.slice(); }, version: '1.7.1'
+    get systems() { return DATA.systems.slice(); }, version: '1.8.0'
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
