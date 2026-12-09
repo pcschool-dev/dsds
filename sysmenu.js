@@ -557,8 +557,31 @@
   function setExpanded(v) {
     document.querySelectorAll('[data-sysmenu], .dsm-fab').forEach(function (b) { b.setAttribute('aria-expanded', v ? 'true' : 'false'); });
   }
+  // 1.8.1: ตามสกินของหน้า (EMS เปลี่ยนสีแถบบน .top ตอนรัน) — ทำทุกครั้งที่เปิดแผง ; เฉพาะ data-current=dss|ems หรือ data-skin="auto"
+  function skinSync() {
+    if (!root || !(/^(dss|ems)$/i.test(CURRENT) || opt('skin', '') === 'auto')) return;
+    var el = document.querySelector('.top'), rgb = null, i, cs, m;
+    for (i = 0; i < 2 && el && !rgb; i++, el = null) {
+      cs = getComputedStyle(el);
+      m = /rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)(?:[ ,/]+([\d.]+))?/.exec(cs.backgroundColor);
+      if (m && (m[4] == null || +m[4] > .5)) rgb = [+m[1], +m[2], +m[3]];
+      else if ((m = /rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(cs.backgroundImage))) rgb = [+m[1], +m[2], +m[3]];
+    }
+    if (!rgb) return;
+    var h = document.documentElement, dark = h.getAttribute('data-theme') === 'dark' || h.getAttribute('data-bs-theme') === 'dark';
+    function hex(a) { return '#' + a.map(function (v) { return ('0' + Math.max(0, Math.min(255, Math.round(v))).toString(16)).slice(-2); }).join(''); }
+    function mix(a, b, t) { return a.map(function (v, k) { return v + (b[k] - v) * t; }); }
+    function lum(a) { var f = a.map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; }
+    var acc = rgb.slice(), n = 0;
+    if (dark) { while (lum(acc) < .25 && n++ < 12) acc = mix(acc, [255, 255, 255], .12); }
+    else { while (lum(acc) > .16 && n++ < 12) acc = mix(acc, [0, 0, 0], .12); }
+    var from = mix(rgb, [0, 0, 0], .18), to = mix(rgb, [255, 255, 255], .14);
+    root.style.setProperty('--dsm-grad', 'linear-gradient(135deg, ' + hex(from) + ' 0%, ' + hex(rgb) + ' 55%, ' + hex(to) + ' 130%)');
+    root.style.setProperty('--dsm-accent', hex(acc));
+  }
   function open(opener) {
     ensure();
+    skinSync();
     lastOpener = opener || document.activeElement;
     document.documentElement.classList.add('dsm-open');
     refresh(false);
@@ -624,7 +647,7 @@
     survey: openSurvey,
     setAudience: function (v) { AUDIENCE = audOf(v); rerender(); },
     about: openAbout, privacy: openPrivacy, splash: function () { splash(true); },
-    get systems() { return DATA.systems.slice(); }, version: '1.8.0'
+    get systems() { return DATA.systems.slice(); }, version: '1.8.1'
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
