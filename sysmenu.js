@@ -560,13 +560,22 @@
   // 1.8.1: ตามสกินของหน้า (EMS เปลี่ยนสีแถบบน .top ตอนรัน) — ทำทุกครั้งที่เปิดแผง ; เฉพาะ data-current=dss|ems หรือ data-skin="auto"
   function skinSync() {
     if (!root || !(/^(dss|ems)$/i.test(CURRENT) || opt('skin', '') === 'auto')) return;
-    var el = document.querySelector('.top'), rgb = null, i, cs, m;
-    for (i = 0; i < 2 && el && !rgb; i++, el = null) {
-      cs = getComputedStyle(el);
-      m = /rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)(?:[ ,/]+([\d.]+))?/.exec(cs.backgroundColor);
-      if (m && (m[4] == null || +m[4] > .5)) rgb = [+m[1], +m[2], +m[3]];
-      else if ((m = /rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(cs.backgroundImage))) rgb = [+m[1], +m[2], +m[3]];
+    var rgb = null;
+    // อ่านสีจาก css: rgb()/rgba() หรือ color(srgb r g b / a) (ที่ color-mix คืนมา) ; โปร่งใส/ขาวจัด = ข้าม
+    function pc(str) {
+      var hx = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(str || '');
+      if (hx) { var t = hx[1].length === 3 ? hx[1].replace(/./g, '$&$&') : hx[1]; str = 'rgb(' + parseInt(t.slice(0, 2), 16) + ',' + parseInt(t.slice(2, 4), 16) + ',' + parseInt(t.slice(4), 16) + ')'; }
+      var m = /rgba?\(\s*(\d+(?:\.\d+)?)[ ,]+(\d+(?:\.\d+)?)[ ,]+(\d+(?:\.\d+)?)(?:[ ,/]+([\d.]+%?))?/.exec(str), k = 1, a;
+      if (!m) { m = /color\(\s*srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?/.exec(str); k = 255; }
+      if (!m) return null;
+      a = m[4] == null ? 1 : (/%$/.test(m[4]) ? parseFloat(m[4]) / 100 : +m[4]);
+      var c = [m[1] * k, m[2] * k, m[3] * k];
+      return a < .5 || (c[0] > 235 && c[1] > 235 && c[2] > 235) ? null : c;
     }
+    var tb = document.getElementById('topbar'), tp = document.querySelector('.top'), cs;
+    if (tb) { cs = getComputedStyle(tb); rgb = pc(cs.backgroundColor) || pc(cs.backgroundImage); }
+    if (!rgb) rgb = pc(getComputedStyle(document.documentElement).getPropertyValue('--brand').trim());
+    if (!rgb && tp) { cs = getComputedStyle(tp); rgb = pc(cs.backgroundColor) || pc(cs.backgroundImage); }
     if (!rgb) return;
     var h = document.documentElement, dark = h.getAttribute('data-theme') === 'dark' || h.getAttribute('data-bs-theme') === 'dark';
     function hex(a) { return '#' + a.map(function (v) { return ('0' + Math.max(0, Math.min(255, Math.round(v))).toString(16)).slice(-2); }).join(''); }
@@ -647,7 +656,7 @@
     survey: openSurvey,
     setAudience: function (v) { AUDIENCE = audOf(v); rerender(); },
     about: openAbout, privacy: openPrivacy, splash: function () { splash(true); },
-    get systems() { return DATA.systems.slice(); }, version: '1.8.1'
+    get systems() { return DATA.systems.slice(); }, version: '1.8.2'
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
