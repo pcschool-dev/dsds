@@ -174,34 +174,35 @@
     '.dsm-fab.bottom-right { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); right: 16px; }',
     '.dsm-fab.bottom-left { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); left: 16px; }',
     // โหมดมืด/ถนอมสายตา ตามหน้าเว็บ: ระบบที่มีโหมดตั้ง data-theme (หรือ data-bs-theme ของ Bootstrap) ที่ <html>
+    // 1.8.5: + data-scheme (EMS ตั้งโหมดมืด "อัตโนมัติตามเครื่อง" เป็น data-scheme="dark" โดยไม่มี data-theme → แผงเคยสว่าง)
     // ไม่ใช้ prefers-color-scheme ตรง ๆ — ระบบที่ยังไม่มีโหมดมืดจะได้แผงมืดบนหน้าสว่าง
-    'html[data-theme="dark"] .dsm-scrim, html[data-bs-theme="dark"] .dsm-scrim { background: rgba(0,0,0,.6); }',
-    'html[data-theme="dark"] .dsm-panel, html[data-bs-theme="dark"] .dsm-panel { background: #10151e; color: #e6ebf3; box-shadow: -16px 0 40px rgba(0,0,0,.55); }',
-    'html[data-theme="dark"] .dsm-sec, html[data-bs-theme="dark"] .dsm-sec { color: #9aa6b8; }',
-    'html[data-theme="dark"] .dsm-group, html[data-bs-theme="dark"] .dsm-group { background: #1b212b; border-color: #2a3240; box-shadow: none; }',
-    'html[data-theme="dark"] .dsm-item, html[data-theme="dark"] .dsm-req, html[data-bs-theme="dark"] .dsm-item, html[data-bs-theme="dark"] .dsm-req { color: #e6ebf3 !important; }',
-    'html[data-theme="dark"] .dsm-item + .dsm-item, html[data-bs-theme="dark"] .dsm-item + .dsm-item { border-top-color: #262d39; }',
-    'html[data-theme="dark"] a.dsm-item:hover, html[data-theme="dark"] a.dsm-item:focus-visible, html[data-bs-theme="dark"] a.dsm-item:hover, html[data-bs-theme="dark"] a.dsm-item:focus-visible { background: #222a36; }',
-    'html[data-theme="dark"] .dsm-indigo, html[data-bs-theme="dark"] .dsm-indigo { --dsm-bg: #262b4a; --dsm-fg: #a5b4fc; }',
-    'html[data-theme="dark"] .dsm-teal, html[data-bs-theme="dark"] .dsm-teal { --dsm-bg: #173430; --dsm-fg: #5eead4; }',
-    'html[data-theme="dark"] .dsm-amber, html[data-bs-theme="dark"] .dsm-amber { --dsm-bg: #3a2c14; --dsm-fg: #fcd34d; }',
-    'html[data-theme="dark"] .dsm-slate, html[data-bs-theme="dark"] .dsm-slate { --dsm-bg: #262d39; --dsm-fg: #cbd5e1; }',
-    'html[data-theme="dark"] .dsm-pink, html[data-bs-theme="dark"] .dsm-pink { --dsm-bg: #3a1b2b; --dsm-fg: #f9a8d4; }',
-    'html[data-theme="dark"] .dsm-sky, html[data-bs-theme="dark"] .dsm-sky { --dsm-bg: #13304a; --dsm-fg: #7dd3fc; }',
-    'html[data-theme="dark"] .dsm-soon, html[data-bs-theme="dark"] .dsm-soon { color: #fcd34d; background: #3a2c14; }',
-    'html[data-theme="dark"] .dsm-tx small, html[data-bs-theme="dark"] .dsm-tx small { color: #9aa6b8; }',
-    'html[data-theme="dark"] .dsm-go, html[data-bs-theme="dark"] .dsm-go { color: #5b6678; }',
-    'html[data-theme="dark"] a.dsm-item:hover .dsm-go, html[data-theme="dark"] .dsm-admin, html[data-theme="dark"] .dsm-here, html[data-bs-theme="dark"] a.dsm-item:hover .dsm-go, html[data-bs-theme="dark"] .dsm-admin, html[data-bs-theme="dark"] .dsm-here { color: #a5b4fc !important; }',
-    'html[data-theme="dark"] .dsm-item.is-current, html[data-bs-theme="dark"] .dsm-item.is-current { background: linear-gradient(90deg, #232a3d, #1b212b); }',
-    'html[data-theme="dark"] .dsm-here, html[data-bs-theme="dark"] .dsm-here { background: transparent; }',
-    'html[data-theme="dark"] .dsm-req, html[data-bs-theme="dark"] .dsm-req { border-color: #4a3a1a; background: linear-gradient(135deg, #2a2214, #221c12); }',
-    'html[data-theme="dark"] .dsm-req:hover, html[data-bs-theme="dark"] .dsm-req:hover { border-color: #a16207; box-shadow: none; }',
-    'html[data-theme="dark"] .dsm-req .dsm-ic, html[data-bs-theme="dark"] .dsm-req .dsm-ic { --dsm-bg: #4a3a1a; --dsm-fg: #fcd34d; }',
-    'html[data-theme="dark"] .dsm-req:hover .dsm-go, html[data-bs-theme="dark"] .dsm-req:hover .dsm-go { color: #fcd34d; }',
-    'html[data-theme="dark"] .dsm-foot, html[data-bs-theme="dark"] .dsm-foot { background: #1b212b; border-top-color: #2a3240; color: #7f8da1; }',
-    'html[data-theme="dark"] .dsm-about, html[data-bs-theme="dark"] .dsm-about { background: #10151e; border-color: #2a3240; color: #e6ebf3; }',
-    'html[data-theme="dark"] .dsm-about:hover, html[data-bs-theme="dark"] .dsm-about:hover { background: #222a36; }',
-    'html[data-theme="dark"] .dsm-about .bi-shield-check, html[data-bs-theme="dark"] .dsm-about .bi-shield-check { color: #f0a3b0; }',
+    'html[data-theme="dark"] .dsm-scrim, html[data-bs-theme="dark"] .dsm-scrim, html[data-scheme="dark"] .dsm-scrim { background: rgba(0,0,0,.6); }',
+    'html[data-theme="dark"] .dsm-panel, html[data-bs-theme="dark"] .dsm-panel, html[data-scheme="dark"] .dsm-panel { background: #10151e; color: #e6ebf3; box-shadow: -16px 0 40px rgba(0,0,0,.55); }',
+    'html[data-theme="dark"] .dsm-sec, html[data-bs-theme="dark"] .dsm-sec, html[data-scheme="dark"] .dsm-sec { color: #9aa6b8; }',
+    'html[data-theme="dark"] .dsm-group, html[data-bs-theme="dark"] .dsm-group, html[data-scheme="dark"] .dsm-group { background: #1b212b; border-color: #2a3240; box-shadow: none; }',
+    'html[data-theme="dark"] .dsm-item, html[data-theme="dark"] .dsm-req, html[data-bs-theme="dark"] .dsm-item, html[data-bs-theme="dark"] .dsm-req, html[data-scheme="dark"] .dsm-item, html[data-scheme="dark"] .dsm-req { color: #e6ebf3 !important; }',
+    'html[data-theme="dark"] .dsm-item + .dsm-item, html[data-bs-theme="dark"] .dsm-item + .dsm-item, html[data-scheme="dark"] .dsm-item + .dsm-item { border-top-color: #262d39; }',
+    'html[data-theme="dark"] a.dsm-item:hover, html[data-theme="dark"] a.dsm-item:focus-visible, html[data-bs-theme="dark"] a.dsm-item:hover, html[data-bs-theme="dark"] a.dsm-item:focus-visible, html[data-scheme="dark"] a.dsm-item:hover, html[data-scheme="dark"] a.dsm-item:focus-visible { background: #222a36; }',
+    'html[data-theme="dark"] .dsm-indigo, html[data-bs-theme="dark"] .dsm-indigo, html[data-scheme="dark"] .dsm-indigo { --dsm-bg: #262b4a; --dsm-fg: #a5b4fc; }',
+    'html[data-theme="dark"] .dsm-teal, html[data-bs-theme="dark"] .dsm-teal, html[data-scheme="dark"] .dsm-teal { --dsm-bg: #173430; --dsm-fg: #5eead4; }',
+    'html[data-theme="dark"] .dsm-amber, html[data-bs-theme="dark"] .dsm-amber, html[data-scheme="dark"] .dsm-amber { --dsm-bg: #3a2c14; --dsm-fg: #fcd34d; }',
+    'html[data-theme="dark"] .dsm-slate, html[data-bs-theme="dark"] .dsm-slate, html[data-scheme="dark"] .dsm-slate { --dsm-bg: #262d39; --dsm-fg: #cbd5e1; }',
+    'html[data-theme="dark"] .dsm-pink, html[data-bs-theme="dark"] .dsm-pink, html[data-scheme="dark"] .dsm-pink { --dsm-bg: #3a1b2b; --dsm-fg: #f9a8d4; }',
+    'html[data-theme="dark"] .dsm-sky, html[data-bs-theme="dark"] .dsm-sky, html[data-scheme="dark"] .dsm-sky { --dsm-bg: #13304a; --dsm-fg: #7dd3fc; }',
+    'html[data-theme="dark"] .dsm-soon, html[data-bs-theme="dark"] .dsm-soon, html[data-scheme="dark"] .dsm-soon { color: #fcd34d; background: #3a2c14; }',
+    'html[data-theme="dark"] .dsm-tx small, html[data-bs-theme="dark"] .dsm-tx small, html[data-scheme="dark"] .dsm-tx small { color: #9aa6b8; }',
+    'html[data-theme="dark"] .dsm-go, html[data-bs-theme="dark"] .dsm-go, html[data-scheme="dark"] .dsm-go { color: #5b6678; }',
+    'html[data-theme="dark"] a.dsm-item:hover .dsm-go, html[data-theme="dark"] .dsm-admin, html[data-theme="dark"] .dsm-here, html[data-bs-theme="dark"] a.dsm-item:hover .dsm-go, html[data-bs-theme="dark"] .dsm-admin, html[data-bs-theme="dark"] .dsm-here, html[data-scheme="dark"] a.dsm-item:hover .dsm-go, html[data-scheme="dark"] .dsm-admin, html[data-scheme="dark"] .dsm-here { color: #a5b4fc !important; }',
+    'html[data-theme="dark"] .dsm-item.is-current, html[data-bs-theme="dark"] .dsm-item.is-current, html[data-scheme="dark"] .dsm-item.is-current { background: linear-gradient(90deg, #232a3d, #1b212b); }',
+    'html[data-theme="dark"] .dsm-here, html[data-bs-theme="dark"] .dsm-here, html[data-scheme="dark"] .dsm-here { background: transparent; }',
+    'html[data-theme="dark"] .dsm-req, html[data-bs-theme="dark"] .dsm-req, html[data-scheme="dark"] .dsm-req { border-color: #4a3a1a; background: linear-gradient(135deg, #2a2214, #221c12); }',
+    'html[data-theme="dark"] .dsm-req:hover, html[data-bs-theme="dark"] .dsm-req:hover, html[data-scheme="dark"] .dsm-req:hover { border-color: #a16207; box-shadow: none; }',
+    'html[data-theme="dark"] .dsm-req .dsm-ic, html[data-bs-theme="dark"] .dsm-req .dsm-ic, html[data-scheme="dark"] .dsm-req .dsm-ic { --dsm-bg: #4a3a1a; --dsm-fg: #fcd34d; }',
+    'html[data-theme="dark"] .dsm-req:hover .dsm-go, html[data-bs-theme="dark"] .dsm-req:hover .dsm-go, html[data-scheme="dark"] .dsm-req:hover .dsm-go { color: #fcd34d; }',
+    'html[data-theme="dark"] .dsm-foot, html[data-bs-theme="dark"] .dsm-foot, html[data-scheme="dark"] .dsm-foot { background: #1b212b; border-top-color: #2a3240; color: #7f8da1; }',
+    'html[data-theme="dark"] .dsm-about, html[data-bs-theme="dark"] .dsm-about, html[data-scheme="dark"] .dsm-about { background: #10151e; border-color: #2a3240; color: #e6ebf3; }',
+    'html[data-theme="dark"] .dsm-about:hover, html[data-bs-theme="dark"] .dsm-about:hover, html[data-scheme="dark"] .dsm-about:hover { background: #222a36; }',
+    'html[data-theme="dark"] .dsm-about .bi-shield-check, html[data-bs-theme="dark"] .dsm-about .bi-shield-check, html[data-scheme="dark"] .dsm-about .bi-shield-check { color: #f0a3b0; }',
     'html[data-theme="warm"] .dsm-panel { background: #ede6d8; color: #2f281f; }',
     'html[data-theme="warm"] .dsm-sec { color: #7a6e5f; }',
     'html[data-theme="warm"] .dsm-group { background: #f9f3e8; border-color: #e5dccb; }',
@@ -244,11 +245,11 @@
     '  .dsm-head { padding-top: calc(24px + env(safe-area-inset-top, 0px)); }',
     '  .dsm-head::before { content: ""; position: absolute; top: 9px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 4px; background: rgba(255,255,255,.55); }',
     '}',
-    'html[data-theme="dark"] .dsm-search, html[data-bs-theme="dark"] .dsm-search { background: #10151e; }',
-    'html[data-theme="dark"] .dsm-q, html[data-bs-theme="dark"] .dsm-q { background: #1b212b; border-color: #2a3240; }',
-    'html[data-theme="dark"] .dsm-act, html[data-bs-theme="dark"] .dsm-act { background: #10151e; border-color: #2a3240; color: #e6ebf3; }',
-    'html[data-theme="dark"] .dsm-act > span, html[data-bs-theme="dark"] .dsm-act > span { color: #b6c0cf; }',
-    'html[data-theme="dark"] .dsm-item.is-current, html[data-bs-theme="dark"] .dsm-item.is-current { background: color-mix(in srgb, var(--dsm-accent) 18%, #1b212b); }',
+    'html[data-theme="dark"] .dsm-search, html[data-bs-theme="dark"] .dsm-search, html[data-scheme="dark"] .dsm-search { background: #10151e; }',
+    'html[data-theme="dark"] .dsm-q, html[data-bs-theme="dark"] .dsm-q, html[data-scheme="dark"] .dsm-q { background: #1b212b; border-color: #2a3240; }',
+    'html[data-theme="dark"] .dsm-act, html[data-bs-theme="dark"] .dsm-act, html[data-scheme="dark"] .dsm-act { background: #10151e; border-color: #2a3240; color: #e6ebf3; }',
+    'html[data-theme="dark"] .dsm-act > span, html[data-bs-theme="dark"] .dsm-act > span, html[data-scheme="dark"] .dsm-act > span { color: #b6c0cf; }',
+    'html[data-theme="dark"] .dsm-item.is-current, html[data-bs-theme="dark"] .dsm-item.is-current, html[data-scheme="dark"] .dsm-item.is-current { background: color-mix(in srgb, var(--dsm-accent) 18%, #1b212b); }',
     'html[data-theme="warm"] .dsm-search { background: #ede6d8; }',
     '@media print { .dsm-root, .dsm-fab, [data-sysmenu] { display: none !important; } }'
   ].join('\n');
@@ -589,7 +590,7 @@
     }
     if (!rgb && tp) { cs = getComputedStyle(tp); rgb = pc(cs.backgroundColor) || pc(cs.backgroundImage); }
     if (!rgb) return;
-    var h = document.documentElement, dark = h.getAttribute('data-theme') === 'dark' || h.getAttribute('data-bs-theme') === 'dark';
+    var h = document.documentElement, dark = h.getAttribute('data-theme') === 'dark' || h.getAttribute('data-bs-theme') === 'dark' || h.getAttribute('data-scheme') === 'dark';   // 1.8.5: EMS โหมดอัตโนมัติตั้งแค่ data-scheme
     function hex(a) { return '#' + a.map(function (v) { return ('0' + Math.max(0, Math.min(255, Math.round(v))).toString(16)).slice(-2); }).join(''); }
     function mix(a, b, t) { return a.map(function (v, k) { return v + (b[k] - v) * t; }); }
     function lum(a) { var f = a.map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; }
@@ -668,7 +669,7 @@
     survey: openSurvey,
     setAudience: function (v) { AUDIENCE = audOf(v); rerender(); },
     about: openAbout, privacy: openPrivacy, splash: function () { splash(true); },
-    get systems() { return DATA.systems.slice(); }, version: '1.8.4'
+    get systems() { return DATA.systems.slice(); }, version: '1.8.5'
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
