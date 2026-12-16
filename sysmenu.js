@@ -22,6 +22,7 @@
  *   data-privacy  "off" = ไม่แสดงการ์ดแจ้งครั้งแรก (ระบบที่มีหน้ายินยอมของตัวเองแล้ว) ปุ่มท้ายแผงยังอยู่
  * แบบประเมินการใช้งาน (survey.js, 1.6.0): นับวันที่เปิดระบบไว้ในเครื่อง ครบ 3 วันจึงถาม ถามซ้ำทุก 60 วัน (คำถาม/รอบ แก้ได้ในหน้าแอดมินแบบประเมิน) ; ปิด: data-survey="off"
  *   1.7.0 ปุ่ม "ให้ดาวระบบนี้" ท้ายแผง เปิดแบบประเมินเองได้ทุกเมื่อ (data-survey="off" ซ่อนปุ่มด้วย) ; เรียกจากโค้ด DSDSMenu.survey()
+ * 1.9.0 มือถือ (จอ ≤560px): แผงงอกลงมาจากปุ่มที่กด แล้วหดกลับเข้าปุ่มตอนปิด ; ปัดหัวแผงหรือขีดล่างขึ้นเพื่อปิด ; จอกว้างยังเลื่อนจากขวาเหมือนเดิม
  *
  *   data-audience "student" = ผู้ใช้เป็นนักเรียน -> เห็นเฉพาะระบบที่คอลัมน์ "ผู้ใช้" ในชีตเป็น นักเรียน หรือ ทุกคน (เว้นว่าง = ทุกคน)
  *                 (หรือเรียก DSDSMenu.setAudience('student') หลังล็อกอิน; 'teacher' หรือไม่ระบุ = เห็นครบ) — แค่จัดเมนู ไม่ใช่การกันสิทธิ์
@@ -239,12 +240,24 @@
     '.dsm-act > i { font-size: 1.25rem; line-height: 1; }',
     '.dsm-act .bi-line { color: #06c755; } .dsm-act .bi-shield-check { color: var(--dsm-accent); } .dsm-act .bi-star-fill { color: #e3a008; }',
     '.dsm-act > span { font-size: .68rem; line-height: 1.3; text-align: center; color: #475569; font-weight: 600; }',
+    '.dsm-grip { display: none; }',
+    // 1.9.0 มือถือ: แผงงอกลงมาจากปุ่มที่กด (ไม่ขึ้นจากขอบล่าง) ; ปิด = หดกลับเข้าปุ่ม ; ปัดขีดล่าง/หัวแผงขึ้นเพื่อปิด
     '@media (max-width: 560px) {',
-    '  .dsm-panel { top: auto; left: 0; right: 0; width: 100%; height: min(90vh, 90dvh); border-radius: 22px 22px 0 0; box-shadow: 0 -12px 40px rgba(15,23,42,.3); transform: translateY(105%); }',
-    '  html.dsm-open .dsm-panel { transform: none; }',
-    '  .dsm-head { padding-top: calc(24px + env(safe-area-inset-top, 0px)); }',
-    '  .dsm-head::before { content: ""; position: absolute; top: 9px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 4px; background: rgba(255,255,255,.55); }',
+    '  .dsm-panel { top: var(--dsm-top, calc(64px + env(safe-area-inset-top, 0px))); bottom: auto; left: 10px; right: 10px; width: auto;',
+    '    max-height: calc(100dvh - var(--dsm-top, calc(64px + env(safe-area-inset-top, 0px))) - 12px - env(safe-area-inset-bottom, 0px));',
+    '    border-radius: 22px; overflow: hidden; box-shadow: 0 18px 44px rgba(15,23,42,.38);',
+    '    transform-origin: var(--dsm-ox, 90%) 0; transform: translateY(-12px) scale(.86); opacity: 0;',
+    '    transition: transform .2s cubic-bezier(.4,0,1,1), opacity .16s, visibility 0s .2s; }',
+    '  html.dsm-open .dsm-panel { transform: none; opacity: 1; transition: transform .24s cubic-bezier(.2,.9,.3,1.1), opacity .16s; }',
+    '  .dsm-panel.dsm-drag { transition: none !important; }',
+    '  .dsm-body { min-height: 0; }',
+    '  .dsm-head { padding-top: 16px; touch-action: none; }',
+    '  .dsm-foot { padding-bottom: 4px; }',
+    '  .dsm-grip { display: flex; flex: none; justify-content: center; align-items: center; height: 26px; cursor: grab; touch-action: none; }',
+    '  .dsm-grip::before { content: ""; width: 42px; height: 5px; border-radius: 5px; background: #cbd5e1; }',
+    '  html[data-theme="dark"] .dsm-grip::before, html[data-bs-theme="dark"] .dsm-grip::before, html[data-scheme="dark"] .dsm-grip::before { background: #475569; }',
     '}',
+    '@media (prefers-reduced-motion: reduce) { .dsm-panel, html.dsm-open .dsm-panel, .dsm-scrim { transition: none !important; } }',
     'html[data-theme="dark"] .dsm-search, html[data-bs-theme="dark"] .dsm-search, html[data-scheme="dark"] .dsm-search { background: #10151e; }',
     'html[data-theme="dark"] .dsm-q, html[data-bs-theme="dark"] .dsm-q, html[data-scheme="dark"] .dsm-q { background: #1b212b; border-color: #2a3240; }',
     'html[data-theme="dark"] .dsm-act, html[data-bs-theme="dark"] .dsm-act, html[data-scheme="dark"] .dsm-act { background: #10151e; border-color: #2a3240; color: #e6ebf3; }',
@@ -475,7 +488,8 @@
       '<div class="dsm-sub">' + esc(subText()) + '</div></div>' +
       '<button type="button" class="dsm-close" data-dsm-close aria-label="ปิด"><i class="bi bi-x-lg"></i></button></div>' +
       '<div class="dsm-body">' + bodyHtml() + '</div>' +
-      '<div class="dsm-foot">' + footHtml() + '</div></aside>';
+      '<div class="dsm-foot">' + footHtml() + '</div>' +
+      '<div class="dsm-grip" aria-hidden="true" title="ปัดขึ้นเพื่อปิด"></div></aside>';
   }
   function rerender() {
     if (!root) return;
@@ -601,9 +615,58 @@
     root.style.setProperty('--dsm-grad', 'linear-gradient(135deg, ' + hex(from) + ' 0%, ' + hex(rgb) + ' 55%, ' + hex(to) + ' 130%)');
     root.style.setProperty('--dsm-accent', hex(acc));
   }
+  // 1.9.0: วางแผงใต้ปุ่มที่กด + ให้หดเข้าจุดกึ่งกลางปุ่ม (เฉพาะจอแคบ)
+  function placeFrom(opener) {
+    var p = root && root.querySelector('.dsm-panel');
+    if (!p) return;
+    p.style.removeProperty('--dsm-top'); p.style.removeProperty('--dsm-ox');
+    if (!window.matchMedia || !window.matchMedia('(max-width: 560px)').matches) return;
+    var r = opener && opener.getBoundingClientRect ? opener.getBoundingClientRect() : null;
+    if (!r || !r.width || r.top > window.innerHeight * .45) return;   // ปุ่มอยู่ล่างจอ/มองไม่เห็น -> ใช้ค่าเริ่มต้น
+    var top = Math.max(8, Math.min(r.bottom + 8, window.innerHeight * .4));
+    var w = window.innerWidth - 20, ox = Math.max(8, Math.min(w - 8, r.left + r.width / 2 - 10));
+    p.style.setProperty('--dsm-top', Math.round(top) + 'px');
+    p.style.setProperty('--dsm-ox', Math.round(ox) + 'px');
+  }
+  // 1.9.0: ลากหัวแผง/ขีดล่างขึ้นเพื่อปิด ; ลากไม่ถึง -> เด้งกลับ
+  function bindDrag() {
+    var p = root.querySelector('.dsm-panel'), y0 = null, t0 = 0, dy = 0;
+    function narrow() { return window.matchMedia && window.matchMedia('(max-width: 560px)').matches; }
+    function start(e) {
+      if (!narrow() || (e.button != null && e.button !== 0)) return;
+      if (e.target.closest && e.target.closest('button, a, input')) return;
+      y0 = e.clientY; t0 = Date.now(); dy = 0;
+      p.classList.add('dsm-drag');
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {}
+    }
+    function move(e) {
+      if (y0 == null) return;
+      dy = e.clientY - y0;
+      var d = dy < 0 ? dy : dy / 6;   // ลงได้นิดเดียว (ยางยืด)
+      p.style.transform = 'translateY(' + d + 'px)';
+      p.style.opacity = dy < 0 ? String(Math.max(.35, 1 + dy / 400)) : '';
+    }
+    function end() {
+      if (y0 == null) return;
+      var v = dy / Math.max(1, Date.now() - t0);
+      y0 = null;
+      p.classList.remove('dsm-drag');
+      p.style.transform = ''; p.style.opacity = '';
+      if (dy < -70 || (dy < -20 && v < -.5)) close();
+    }
+    [p.querySelector('.dsm-head'), p.querySelector('.dsm-grip')].forEach(function (el) {
+      if (!el || !window.PointerEvent) return;
+      el.addEventListener('pointerdown', start);
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerup', end);
+      el.addEventListener('pointercancel', end);
+    });
+  }
   function open(opener) {
     ensure();
+    if (!root.__dsmDrag) { root.__dsmDrag = 1; bindDrag(); }
     skinSync();
+    placeFrom(opener);
     lastOpener = opener || document.activeElement;
     document.documentElement.classList.add('dsm-open');
     refresh(false);
@@ -669,7 +732,7 @@
     survey: openSurvey,
     setAudience: function (v) { AUDIENCE = audOf(v); rerender(); },
     about: openAbout, privacy: openPrivacy, splash: function () { splash(true); },
-    get systems() { return DATA.systems.slice(); }, version: '1.8.5'
+    get systems() { return DATA.systems.slice(); }, version: '1.9.0'
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
