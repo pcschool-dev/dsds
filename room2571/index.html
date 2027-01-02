@@ -153,14 +153,14 @@ const D=$('#dlg');$('#bk').onclick=()=>{if(S.sending)return;S.er=0;S.i--;paint()
 /* เก็บคำตอบระหว่างทางไว้ในแท็บนี้ รีเฟรชแล้วไม่หาย ; ส่งแล้วจำไว้ในเครื่อง ไม่ให้ส่งซ้ำ */
 const KS='room2571.draft',KD='room2571.done',st=(o,k,v)=>{try{if(v===undefined)return o().getItem(k);v===null?o().removeItem(k):o().setItem(k,v)}catch(e){return null}},ss=()=>sessionStorage,ls=()=>localStorage;
 const newId=()=>{const b=crypto.getRandomValues(new Uint8Array(9));return'r'+[...b].map(x=>x.toString(16).padStart(2,'0')).join('')};
-const keep=()=>{if(S)st(ss,KS,S.done?null:JSON.stringify({i:S.i,txt:S.txt,a:S.a,id:S.id}))};
+const keep=()=>{if(S)st(ss,KS,S.done?null:JSON.stringify({i:S.i,txt:S.txt,a:S.a,id:S.id,sig:S.sig}))};
 /* เก็บคำตอบใน Firestore ฐาน survey (แยกจากฐานของ EMS) ; เอกสารหนึ่งชุดต่อหนึ่งรหัส ส่งซ้ำด้วยรหัสเดิมจึงไม่เพิ่มจำนวน */
 const DB='projects/dss-pc/databases/survey/documents',KEY='AIzaSyBysiUHX0Kl-FsDjhz_R9Ce29l9eSFmaZ4';
 const pack=()=>{const o={role:{stringValue:['student','parent','staff'][S.a.role]}};for(const k of steps()){const d=Q[k],v=S.a[k];if(k==='role'||!d||d.txt||v==null)continue;
  o[k]=d.m?{arrayValue:{values:v.map(i=>({stringValue:d.o[i]}))}}:{stringValue:d.o[v]}}const t=S.txt.trim().slice(0,500);if(t)o.more={stringValue:t};return o};
 const call=async f=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{const r=await fetch('https://firestore.googleapis.com/v1/'+DB+':commit?key='+KEY,{method:'POST',signal:c.signal,headers:{'Content-Type':'application/json'},
  body:JSON.stringify({writes:[{update:{name:DB+'/room2571/'+S.id,fields:f},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}]}]})});return r.ok}catch(e){return false}finally{clearTimeout(t)}};
-const send=async()=>{if(S.sending)return;S.sending=1;S.er=0;S.id=S.id||newId();keep();paint(1);const f=pack();let ok=false;
+const send=async()=>{if(S.sending)return;S.sending=1;S.er=0;const f=pack(),sig=JSON.stringify(f);if(!S.id||S.sig!==sig){S.id=newId();S.sig=sig}keep();paint(1);let ok=false;
  for(let n=0;n<4;n++){ok=await call(f);if(ok)break;if(n<3)await new Promise(r=>setTimeout(r,(1+n)*700+Math.random()*1500))}
  S.sending=0;if(ok){S.done=1;st(ls,KD,'1');S.i=steps().length-1;paint()}else{S.er=1;paint(1)}};
 D.oninput=e=>{if(e.target.id==='tx')S.txt=e.target.value};
