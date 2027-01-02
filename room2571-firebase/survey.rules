@@ -1,0 +1,39 @@
+rules_version = '2';
+// ฐานข้อมูล survey ใช้กับแบบสอบถามบน pcschool.web.app เท่านั้น (ไม่เกี่ยวกับฐานหลักของ EMS)
+// ใครก็ส่งคำตอบได้ แต่อ่านไม่ได้ ผู้ดูผลต้องล็อกอินและมีอีเมลในรายชื่อ viewer
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function viewer() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in [__VIEWERS__];
+    }
+    match /room2571/{id} {
+      function pick(d, k, all) { return d[k] is list && d[k].size() >= 1 && d[k].size() <= 2 && d[k].toSet().size() == d[k].size() && all.hasAll(d[k]); }
+      function family(d) {
+        return d.role in ['student','parent']
+          && d.keys().hasOnly(['role','at','prog','want','focus','no','mix','more'])
+          && d.prog in ['PCP ม.1','PCP ม.2','PCP ม.3','EP ม.1','EP ม.2','EP ม.3','ห้องอื่น']
+          && d.want in ['เลือกแน่นอน','น่าจะเลือก','ยังไม่แน่ใจ','ไม่เลือก']
+          && (d.want == 'ไม่เลือก'
+              ? (!('focus' in d) && pick(d, 'no', ['สนใจแผนการเรียนอื่นของโรงเรียน','สนใจห้องเรียนพิเศษ ม.4','จะไปเรียนที่อื่น','ไม่อยากเรียนรวมกับอีกโครงการ','กังวลเรื่องค่าใช้จ่าย','ข้อมูลยังไม่พอ']))
+              : (!('no' in d) && pick(d, 'focus', ['วิทยาศาสตร์และคณิตศาสตร์','ภาษาอังกฤษ','เรียนบางวิชาเป็นภาษาอังกฤษ','เทคโนโลยีและคอมพิวเตอร์','เตรียมสอบทหารและตำรวจ','เตรียมสอบเข้ามหาวิทยาลัย'])));
+      }
+      function staff(d) {
+        return d.role == 'staff' && d.keys().hasOnly(['role','at','mix','ready','more'])
+          && pick(d, 'ready', ['จำนวนครูผู้สอน','หลักสูตรและวิชาเพิ่มเติม','ห้องเรียนและอุปกรณ์','เกณฑ์คัดเลือกนักเรียน','งบประมาณ']);
+      }
+      function valid(d) {
+        return id.matches('^r[0-9a-f]{18}$') && d.at == request.time
+          && d.mix in ['เห็นด้วย','เห็นด้วย ถ้าแยกเรียนบางวิชา','ไม่เห็นด้วย','ไม่มีความเห็น']
+          && (!('more' in d) || (d.more is string && d.more.size() <= 500))
+          && (family(d) || staff(d));
+      }
+      allow create: if valid(request.resource.data);
+      // ส่งซ้ำด้วยรหัสเดิมได้เฉพาะเมื่อคำตอบเหมือนเดิมทุกข้อ (เน็ตหลุดแล้วลองใหม่)
+      allow update: if valid(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['at']);
+      allow read: if viewer();
+      allow delete: if false;
+    }
+  }
+}

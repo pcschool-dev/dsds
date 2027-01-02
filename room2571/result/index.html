@@ -1,0 +1,56 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>สรุปผลแบบสอบถาม เปิดห้อง ม.4 ปี 2571</title>
+<link rel="icon" href="../p/logo.webp"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Sarabun,sans-serif;color:#12382b;background:#dcebdc;font-size:17px;line-height:1.55;min-height:100vh}
+main{max-width:1060px;margin:0 auto;padding:22px 16px 60px}[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}header img{height:58px;width:auto}header div{flex:1;min-width:220px}
+h1{font-size:26px;line-height:1.5;margin:0;font-weight:800;text-wrap:balance}h2{font-size:20px;margin:0 0 10px;line-height:1.5;text-wrap:balance}.mut{color:#4c6a5e;font-size:15px}
+.c{background:#fff;border-radius:22px;box-shadow:0 6px 24px #12382b14;padding:20px;margin-bottom:16px}
+.g{display:grid;gap:16px;grid-template-columns:repeat(4,1fr);margin-bottom:16px}.g .c{margin:0}.g b{display:block;font-size:36px;line-height:1.3;font-variant-numeric:tabular-nums}
+.nb{display:inline-block}.two{display:grid;gap:16px;grid-template-columns:1fr 1fr}
+button{font:600 16px Sarabun,sans-serif;border:0;border-radius:999px;padding:11px 20px;background:#147d76;color:#fff;cursor:pointer}button.s{background:#e6f1ec;color:#12382b}button:disabled{opacity:.55}button:focus-visible{outline:3px solid #b8860b;outline-offset:2px}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:9px 8px;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}thead th{color:#4c6a5e;font-size:15px;font-weight:600}tbody tr:nth-child(odd){background:#f4f9f6}td:last-child{font-weight:800}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin:12px 0}.r i{grid-column:1/-1;height:10px;border-radius:9px;background:#e6f1ec;overflow:hidden}.r i:before{content:"";display:block;height:100%;width:var(--w);background:#147d76;border-radius:9px}.r b{font-variant-numeric:tabular-nums}
+.m{padding:12px 14px;border-radius:14px;background:#f4f9f6;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}.m small{display:block;color:#4c6a5e}
+#gate{max-width:440px;margin:12vh auto;text-align:center}#gate img{height:110px}#msg{color:#a11d33;min-height:1.5em}
+@media(max-width:760px){.g{grid-template-columns:1fr 1fr;gap:10px}.two{grid-template-columns:1fr;gap:0}.g .c{padding:14px}.g b{font-size:30px}.c{padding:16px 12px}th,td{white-space:normal;padding:8px 3px;font-size:14px}thead th{font-size:13px}}
+@media print{body{background:#fff}button{display:none}.c{box-shadow:none;border:1px solid #ccc;break-inside:avoid}}
+</style></head><body><main>
+<section id="gate" class="c"><img src="../p/logo.webp" alt="ตราโรงเรียนปากช่อง"><h1>สรุปผลแบบสอบถาม</h1><p class="mut">สำหรับผู้ที่โรงเรียนกำหนดให้ดูผลเท่านั้น</p><button id="in" disabled>เข้าสู่ระบบด้วย Google</button><p id="msg" role="alert"></p></section>
+<section id="app" hidden><header><img src="../p/logo.webp" alt="ตราโรงเรียนปากช่อง"><div><h1><span class="nb">ความเห็นเรื่องเปิดห้องเรียนปกติ</span> <span class="nb">ม.4 ปีการศึกษา 2571</span></h1><span class="mut" id="up"></span></div><button id="re">โหลดใหม่</button><button id="csv" class="s">ดาวน์โหลด Excel (CSV)</button><button id="out" class="s">ออก</button></header><div id="v"></div></section>
+</main><script type="module">
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const DB='projects/dss-pc/databases/survey/documents',API='https://firestore.googleapis.com/v1/';
+const CFG={apiKey:'AIzaSyBysiUHX0Kl-FsDjhz_R9Ce29l9eSFmaZ4',authDomain:'dss-pc.firebaseapp.com',projectId:'dss-pc'};
+const RN={student:'นักเรียน',parent:'ผู้ปกครอง',staff:'ครูหรือบุคลากร'},PR=['PCP ม.1','PCP ม.2','PCP ม.3','EP ม.1','EP ม.2','EP ม.3','ห้องอื่น'],W=['เลือกแน่นอน','น่าจะเลือก','ยังไม่แน่ใจ','ไม่เลือก'],
+MX=['เห็นด้วย','เห็นด้วย ถ้าแยกเรียนบางวิชา','ไม่เห็นด้วย','ไม่มีความเห็น'],FO=['วิทยาศาสตร์และคณิตศาสตร์','ภาษาอังกฤษ','เรียนบางวิชาเป็นภาษาอังกฤษ','เทคโนโลยีและคอมพิวเตอร์','เตรียมสอบทหารและตำรวจ','เตรียมสอบเข้ามหาวิทยาลัย'],
+NO=['สนใจแผนการเรียนอื่นของโรงเรียน','สนใจห้องเรียนพิเศษ ม.4','จะไปเรียนที่อื่น','ไม่อยากเรียนรวมกับอีกโครงการ','กังวลเรื่องค่าใช้จ่าย','ข้อมูลยังไม่พอ'],RD=['จำนวนครูผู้สอน','หลักสูตรและวิชาเพิ่มเติม','ห้องเรียนและอุปกรณ์','เกณฑ์คัดเลือกนักเรียน','งบประมาณ'];
+let R=[],token=async()=>null,out=()=>{};
+const val=x=>x.stringValue??x.timestampValue??(x.arrayValue?(x.arrayValue.values||[]).map(val):null);
+const load=async()=>{const t=await token(),a=[];let pg='';do{const r=await fetch(API+DB+'/room2571?pageSize=300'+(pg?'&pageToken='+encodeURIComponent(pg):''),{headers:{Authorization:'Bearer '+t}});
+ if(!r.ok)throw Object.assign(new Error('http '+r.status),{code:r.status});const j=await r.json();for(const d of j.documents||[]){const o={id:d.name.split('/').pop()};for(const k in d.fields)o[k]=val(d.fields[k]);a.push(o)}pg=j.nextPageToken||''}while(pg);return a.sort((x,y)=>x.at<y.at?1:-1)};
+const n=f=>R.filter(f).length,tm=t=>new Date(t).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Bangkok'});
+const tb=(h,rows)=>`<div class="sc"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const wt=(role)=>tb(['คำตอบ',...PR,'รวม'],W.map(w=>{const c=PR.map(p=>n(r=>r.role===role&&r.prog===p&&r.want===w));return[w,...c,c.reduce((a,b)=>a+b,0)]}));
+const bars=(k,o,base)=>{const b=n(base);return o.map(x=>{const c=n(r=>base(r)&&r[k]?.includes(x)),p=b?Math.round(c/b*100):0;return[x,c,p]}).sort((a,b)=>b[1]-a[1]).map(([x,c,p])=>`<div class="r"><span>${x}</span><b>${c} คน (${p}%)</b><i style="--w:${p}%"></i></div>`).join('')};
+const draw=()=>{const s=r=>r.role==='student',m2=r=>s(r)&&/ม\.2$/.test(r.prog),a=n(r=>m2(r)&&r.want===W[0]),b=n(r=>m2(r)&&r.want===W[1]),cm=R.filter(r=>r.more);
+$('#up').textContent='ข้อมูล ณ '+tm(Date.now());
+$('#v').innerHTML=`<div class="g"><div class="c">ตอบแล้วทั้งหมด<b>${R.length}</b></div>${Object.keys(RN).map(k=>`<div class="c">${RN[k]}<b>${n(r=>r.role===k)}</b></div>`).join('')}</div>
+<div class="c"><h2>นักเรียน ม.2 ที่น่าจะมาเรียนห้องนี้ เทียบกับ 40 ที่นั่ง</h2><p style="margin:0">เลือกแน่นอน <b>${a}</b> คน เมื่อรวมกับน่าจะเลือก เป็น <b>${a+b}</b> คน</p><p class="mut" style="margin:4px 0 0">นับเฉพาะนักเรียนที่เรียนอยู่ ม.2 เพราะเป็นรุ่นที่ขึ้น ม.4 ในปีการศึกษา 2571 คนเดียวอาจตอบมากกว่าหนึ่งครั้ง จึงเป็นตัวเลขประมาณ</p></div>
+<div class="c"><h2>นักเรียนจะเลือกห้องนี้ไหม</h2>${wt('student')}</div><div class="c"><h2>ผู้ปกครองตอบว่าบุตรหลานจะเลือกไหม</h2>${wt('parent')}</div>
+<div class="c"><h2>คิดอย่างไรกับการรวม PCP และ EP ไว้ห้องเดียวกัน</h2>${tb(['คำตอบ',...Object.values(RN),'รวม'],MX.map(x=>{const c=Object.keys(RN).map(k=>n(r=>r.role===k&&r.mix===x));return[x,...c,c.reduce((p,q)=>p+q,0)]}))}</div>
+<div class="two"><div class="c"><h2>อยากให้ห้องนี้เน้นเรื่องใด</h2><span class="mut">เฉพาะคนที่ไม่ได้ตอบว่าไม่เลือก เลือกได้ไม่เกิน 2 ข้อ</span>${bars('focus',FO,r=>!!r.focus)}</div><div class="c"><h2>เหตุผลที่ไม่เลือก</h2><span class="mut">เฉพาะคนที่ตอบว่าไม่เลือก เลือกได้ไม่เกิน 2 ข้อ</span>${bars('no',NO,r=>!!r.no)}</div></div>
+<div class="c"><h2>เรื่องที่ต้องเตรียมก่อนเปิดห้อง (ครูหรือบุคลากร)</h2>${bars('ready',RD,r=>r.role==='staff')}</div>
+<div class="c"><h2>ความเห็นเพิ่มเติม ${cm.length} ข้อความ</h2>${cm.map(r=>`<div class="m">${esc(r.more)}<small>${RN[r.role]}${r.prog?' '+r.prog:''} · ${tm(r.at)}</small></div>`).join('')||'<span class="mut">ยังไม่มี</span>'}</div>`};
+const go=async()=>{$('#re').disabled=true;try{R=await load();$('#gate').hidden=true;$('#app').hidden=false;draw()}catch(e){if(e.code===403){$('#app').hidden=true;$('#gate').hidden=false;$('#msg').textContent='บัญชีนี้ยังไม่มีสิทธิ์ดูผล ใช้บัญชีอื่น หรือแจ้งผู้ดูแลให้เพิ่มสิทธิ์';out()}
+ else if($('#app').hidden)$('#msg').textContent='โหลดข้อมูลไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง';else $('#up').textContent='โหลดไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วกดโหลดใหม่อีกครั้ง'}$('#re').disabled=false};
+$('#re').onclick=go;
+$('#csv').onclick=()=>{const q=s=>{s=String(s??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'},h=['เวลา','ผู้ตอบ','ห้อง','จะเลือกไหม','อยากให้เน้น','เหตุผลที่ไม่เลือก','การรวม PCP และ EP','เรื่องที่ต้องเตรียม','ความเห็นเพิ่มเติม'];
+ const t='\ufeff'+[h,...R.map(r=>[tm(r.at),RN[r.role],r.prog,r.want,(r.focus||[]).join(', '),(r.no||[]).join(', '),r.mix,(r.ready||[]).join(', '),r.more])].map(r=>r.map(q).join(',')).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='ผลแบบสอบถามเปิดห้อง-ม4-2571.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};
+if(window.TEST_TOKEN){token=async()=>window.TEST_TOKEN;go()}else try{
+ const{initializeApp}=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),A=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js');
+ const au=A.getAuth(initializeApp(CFG));out=()=>A.signOut(au);$('#out').onclick=()=>{$('#app').hidden=true;$('#gate').hidden=false;$('#v').innerHTML='';R=[];out()};
+ A.onAuthStateChanged(au,u=>{if(u){token=()=>u.getIdToken();$('#msg').textContent='';go()}});$('#in').disabled=false;
+ $('#in').onclick=async()=>{$('#msg').textContent='';const p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});try{await A.signInWithPopup(au,p)}catch(e){if(!/popup-closed|cancelled/.test(e.code))$('#msg').textContent=/unauthorized-domain/.test(e.code)?'เว็บนี้ยังไม่ได้รับอนุญาตให้ล็อกอิน แจ้งผู้ดูแลระบบ':'เข้าสู่ระบบไม่สำเร็จ ลองอีกครั้ง'}};
+}catch(e){$('#msg').textContent='เปิดหน้าล็อกอินไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วเปิดใหม่'}
+</script></body></html>
